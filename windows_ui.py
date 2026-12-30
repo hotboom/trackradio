@@ -4,7 +4,9 @@ import ctypes as c
 from ctypes import wintypes as w
 from pathlib import Path
 
-from radio import RADIO_PHRASES, artwork, progress_count, radio_phrase
+from i18n import tr
+
+from radio import artwork, progress_count, radio_phrase, is_radio_phrase
 
 u, g = c.windll.user32, c.windll.gdi32
 LRESULT = c.c_ssize_t
@@ -75,7 +77,7 @@ def rgb(value):
 class RadioWindow:
     def __init__(self, path):
         self.title = path.stem
-        self.status = 'Читаю теги трека…'
+        self.status = tr('Читаю теги трека…')
         self.count = None
         self.progress = 0
         self.phrase_number = 0
@@ -133,7 +135,7 @@ class RadioWindow:
         previous_count = self.count
         self.count = progress_count(status)
         if self.count is None:
-            if status in RADIO_PHRASES:
+            if is_radio_phrase(status):
                 self.show_phrase(status)
             else:
                 self.status = status
@@ -163,7 +165,7 @@ class RadioWindow:
             u.SetWindowRgn(hwnd, g.CreateRoundRectRgn(0, 0, rect.right+1, rect.bottom+1, radius, radius), True)
             u.InvalidateRect(hwnd, None, False)
             return 0
-        if message == 0x113 and (self.count is not None or self.status in RADIO_PHRASES):
+        if message == 0x113 and (self.count is not None or is_radio_phrase(self.status)):
             self.show_phrase(radio_phrase(self.phrase))
             u.InvalidateRect(hwnd, None, False)
             return 0
@@ -278,7 +280,7 @@ class RadioWindow:
         text(self.title, 228, 77, 730, 39, 27, weight=600)
         text(self.status, 228, 126, 730 if self.count is None else 585, 34, 23, 'AFB3BE')
         if self.count is not None:
-            text(f'{self.count} из 50', 826, 126, 134, 34, 23, 'AFB3BE')
+            text(tr('{count} из 50', count=self.count), 826, 126, 134, 34, 23, 'AFB3BE')
         fill(228, 175, 668, 14, '3D4450', 14)
         if self.progress:
             fill(228, 175, max(14, 668*self.progress/100), 14, 'FF7417', 14)

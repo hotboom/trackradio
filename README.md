@@ -1,58 +1,64 @@
 # Track Radio
 
-Версия для macOS: [сборка приложения и интеграция с Finder](macos/README.md).
+**English** | [Русский](README.ru.md)
 
-**Радио по локальному треку из контекстного меню Windows 10 x64.**
+macOS version: [building the app and Finder integration](macos/README.md).
 
-Щёлкните правой кнопкой мыши по MP3, FLAC, M4A или AAC и выберите **«Создать радио из этого трека»**. Track Radio найдёт композицию в YouTube Music и откроет в браузере по умолчанию временный плейлист YouTube с подборкой до 50 записей, включая выбранный трек.
+**Create a radio mix from a local track using the Windows 10 x64 context menu.**
 
-![Пункт «Создать радио из этого трека» в контекстном меню Windows](docs/images/context-menu.png)
+Right-click an MP3, FLAC, M4A or AAC file and choose **Create radio from this track**. Track Radio finds the song on YouTube Music and opens a temporary YouTube playlist in your default browser with up to 50 tracks, including the selected song.
 
-## Установка
+![Track Radio command in the Windows context menu (Russian interface)](docs/images/context-menu.png)
 
-Запустите `TrackRadio-1.0.2-x64.exe` из раздела Releases, если сборка опубликована, или соберите его по инструкции ниже. Установщик включает Python и зависимости. Установка выполняется для текущего пользователя в `%LOCALAPPDATA%\Programs\TrackRadio`. Для удаления откройте «Приложения и возможности» и выберите Track Radio.
+## Installation
 
-## Как это работает
+Run `TrackRadio-1.0.3-x64.exe` from Releases if a build has been published, or build it using the instructions below. The installer includes Python and dependencies. It installs for the current user in `%LOCALAPPDATA%\Programs\TrackRadio`. To uninstall, open **Apps & features** and select Track Radio.
 
-1. Mutagen читает исполнителя, название и длительность файла. Если тегов нет, используйте имя вида `01. Исполнитель — Название.m4a`.
-2. Библиотека [ytmusicapi](https://github.com/sigma67/ytmusicapi) ищет трек. Программа сравнивает названия, исполнителей и доступные данные о длительности.
-3. Программа запрашивает радио, убирает повторяющиеся ID и открывает ссылку YouTube с перечислением записей. Если найдено от 2 до 49 записей, программа спросит, открывать ли неполную подборку.
+## Application language
 
-В YouTube Music отправляется поисковая строка из тегов или имени файла. Аудиофайл остаётся на компьютере. Программа не запрашивает пароль или подписку и не сохраняет плейлист в аккаунте. Браузер использует собственную сессию YouTube.
+Choose **English** or **Русский** in the installer. Your choice is saved for the application and File Explorer context menu. The application does not ask for a language when it starts. Run the installer again to change it. Humorous status messages are chosen randomly from the selected language's list; the English list contains translations of the Russian phrases. When running from source without installation, the system language is used: Russian for Russian systems, English otherwise.
 
-Нужен доступ к YouTube Music и YouTube. Используются неофициальный API и недокументированный формат ссылки `watch_videos`. Их работа может измениться. Совпадение записи и доступность всех треков не гарантированы. Остальная музыкальная коллекция не сканируется.
+## How it works
 
-## Сборка установщика
+1. Mutagen reads the artist, title and duration. If tags are missing, use a filename such as `01. Artist — Title.m4a`.
+2. [ytmusicapi](https://github.com/sigma67/ytmusicapi) searches for the track. The application compares titles, artists and available duration data.
+3. The application requests a radio mix, removes duplicate IDs and opens a YouTube URL listing the tracks. If it finds 2–49 tracks, it asks whether to open the shorter mix.
 
-Понадобятся Python 3.12 с pip, [NSIS 3](https://nsis.sourceforge.io/) с командой `makensis` в PATH и интернет. В PowerShell из корня проекта выполните
+Only a search query derived from tags or the filename is sent to YouTube Music. The audio file stays on your computer. The application does not request a password or subscription, or save the playlist to your account. Your browser uses its own YouTube session.
+
+Access to YouTube Music and YouTube is required. The application uses an unofficial API and the undocumented `watch_videos` URL format, which may change. Matching the exact recording and the availability of every track are not guaranteed. The rest of your music collection is not scanned.
+
+## Building the installer
+
+You need Python 3.12 with pip, [NSIS 3](https://nsis.sourceforge.io/) with `makensis` on PATH, and internet access. Run from the project root in PowerShell:
 
 ```powershell
 py -3.12 package.py
 ```
 
-Если NSIS установлен в стандартную папку, добавить его в PATH текущего окна можно командой
+If NSIS is installed in its default directory, add it to PATH for the current terminal:
 
 ```powershell
 $env:Path += ";C:\Program Files (x86)\NSIS"
 ```
 
-В Linux с Python 3.12 и NSIS выполните `python3.12 package.py`. Результат в обоих случаях — `dist/TrackRadio-1.0.2-x64.exe` без цифровой подписи.
+On Linux with Python 3.12 and NSIS, run `python3.12 package.py`. Both produce `dist/TrackRadio-1.0.3-x64.exe`, without a digital signature.
 
-Скрипт `package.py` загружает Windows Embedded Python 3.12.10 с python.org, проверяет SHA-256, устанавливает Windows-зависимости из `requirements.txt` во временный каталог и вызывает `build.py`. Этот внутренний скрипт создаёт список файлов для удаления и запускает NSIS по сценарию `setup.nsi`. Встроенный Python кэшируется рядом со скриптом и исключён из Git.
+`package.py` downloads Windows Embedded Python 3.12.10 from python.org, verifies its SHA-256, installs Windows dependencies from `requirements.txt` in a temporary directory, and calls `build.py`. That script generates an uninstall file list and runs NSIS with `setup.nsi`. The embedded Python archive is cached beside the script and excluded from Git.
 
-## Разработка и тесты
+## Development and tests
 
-В PowerShell из корня проекта выполните
+Run from the project root in PowerShell:
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m unittest -v
-.\.venv\Scripts\python.exe radio.py "D:\Music\Исполнитель - Название.mp3"
+.\.venv\Scripts\python.exe radio.py "D:\Music\Artist - Title.mp3"
 ```
 
-В последней команде укажите свой файл. Тесты работают без сети, ответы YouTube Music подменяются локальными данными. Для ручной проверки установщика проверьте меню всех четырёх расширений, запуск браузера и удаление приложения на Windows.
+Replace the last path with your own file. Tests run offline using mocked YouTube Music responses. For manual installer testing on Windows, check both installation languages, the context menu for all four extensions, browser launch and uninstallation.
 
-## Лицензия
+## License
 
-Track Radio распространяется по [GPL-2.0-or-later](LICENSE). Зависимости распространяются на условиях их собственных лицензий. Проект не связан с Google или YouTube.
+Track Radio is licensed under [GPL-2.0-or-later](LICENSE). Dependencies have their own licenses. This project is not affiliated with Google or YouTube.

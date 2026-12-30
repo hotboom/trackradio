@@ -18,7 +18,7 @@ def main():
     ], cwd=root, check=True)
     app = dist / 'Track Radio.app'
     subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)], check=True)
-    archive = dist / f'TrackRadio-1.0.2-macos-{platform.machine()}.zip'
+    archive = dist / f'TrackRadio-1.0.3-macos-{platform.machine()}.zip'
     subprocess.run([
         '/usr/bin/ditto', '-c', '-k', '--sequesterRsrc', '--keepParent',
         str(app), str(archive),

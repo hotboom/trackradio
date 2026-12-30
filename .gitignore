@@ -1,4 +1,5 @@
 __pycache__/
+language.txt
 *.py[cod]
 .venv/
 dist/

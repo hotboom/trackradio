@@ -28,7 +28,7 @@ class TestRadio(unittest.TestCase):
 
     def test_phrase_rotation(self):
         phrase = radio.radio_phrase()
-        self.assertIn(phrase, radio.RADIO_PHRASES)
+        self.assertTrue(radio.is_radio_phrase(phrase))
         self.assertNotEqual(radio.radio_phrase(phrase), phrase)
 
     def test_progress_count(self):
@@ -60,7 +60,7 @@ class TestRadio(unittest.TestCase):
         self.assertEqual(url, "https://www.youtube.com/watch_videos?video_ids=" +
                          ",".join(f"a{i:010d}" for i in range(50)))
         yt.get_watch_playlist.assert_called_once_with(videoId=seed, radio=True, limit=50)
-        self.assertIn(updates[0][0], radio.RADIO_PHRASES)
+        self.assertTrue(radio.is_radio_phrase(updates[0][0]))
         self.assertEqual(radio.progress_count(updates[-1][0]), 50)
 
     @patch("ytmusicapi.YTMusic")

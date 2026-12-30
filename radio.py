@@ -4,9 +4,12 @@ from pathlib import Path
 from difflib import SequenceMatcher
 from functools import partial
 
+import i18n
+from i18n import tr
+
 class Problem(Exception): pass
 
-RADIO_PHRASES = (
+RUSSIAN_PHRASES = (
     'Лезем на чердак…', 'Перебираем пластинки…', 'Мотаем кассеты…',
     'Крутим бобины…', 'Протираем диски…', 'Будим диджея…',
     'Отряхиваем нафталин…', 'Реанимируем басиста…',
@@ -22,12 +25,35 @@ RADIO_PHRASES = (
 )
 
 
+# Translated phrases are selected randomly from the English pool.
+ENGLISH_PHRASES = (
+    'Climbing into the attic…', 'Flipping through records…', 'Rewinding tapes…',
+    'Spinning the reels…', 'Polishing the discs…', 'Waking up the DJ…',
+    'Shaking off the mothballs…', 'Reviving the bassist…',
+    'Reuniting the classic lineup…', 'Fixing the synthesizer…',
+    'Airing out the garage…', 'Chasing away the moths…', 'Cracking open the music archives…',
+    'Unsealing the sarcophagus…', 'Trying to reach the producer…',
+    'Tracking down the drummer…', 'Unearthing the vocalist…',
+    'Defrosting the keyboard player…', 'Bringing the charts back to life…',
+    'Clearing cobwebs off the speakers…', 'Heading down to the basement…',
+    'Teasing up the mohawk…', 'Squeezing into leather pants…', 'Spinning up the disco ball…',
+    'Warming up the saxophone…', 'Oiling the trombone…', 'Unpacking the balalaika…',
+    'Winding the reels…', 'Digging through the past…', 'Warming up the tubes...',
+)
+RADIO_PHRASES = {'ru': RUSSIAN_PHRASES, 'en': ENGLISH_PHRASES}
+
+
 def radio_phrase(previous=None):
-    return random.choice([phrase for phrase in RADIO_PHRASES if phrase != previous])
+    phrases = RADIO_PHRASES[i18n.LANGUAGE]
+    return random.choice([phrase for phrase in phrases if phrase != previous])
+
+
+def is_radio_phrase(status):
+    return status in RADIO_PHRASES[i18n.LANGUAGE]
 
 
 def progress_count(status):
-    match = re.search(r'·\s*(\d+) из 50$', status)
+    match = re.search(r'·\s*(\d+) (?:из|of) 50$', status)
     return min(50, int(match[1])) if match else None
 
 
@@ -84,7 +110,7 @@ def metadata(path):
         artist=parts[0] if title.casefold()!=parts[0].casefold() else parts[1]
     if not title:
         title=parts[0] if artist and artist.casefold()==parts[-1].casefold() else parts[-1]
-    if not title: raise Problem('Не удалось прочитать название трека. Проверьте теги или имя файла.')
+    if not title: raise Problem(tr('Не удалось прочитать название трека. Проверьте теги или имя файла.'))
     return artist,title,length
 
 def valid(v):
@@ -97,7 +123,7 @@ def sim(a,b):
 def build(path,status):
     import requests
     from ytmusicapi import YTMusic
-    if not path.is_file(): raise Problem('Файл недоступен. Проверьте путь и подключение к диску.')
+    if not path.is_file(): raise Problem(tr('Файл недоступен. Проверьте путь и подключение к диску.'))
     artist,title,length=metadata(path)
     query=' '.join((artist,title)).strip()[:200]
     status(radio_phrase(),query)
@@ -108,7 +134,7 @@ def build(path,status):
         for kind in ['songs','videos']:
             hits=[t for t in yt.search(query,filter=kind,limit=8) if valid(t.get('videoId'))]
             if hits: break
-        if not hits: raise Problem('В YouTube Music ничего не найдено. Проверьте теги.\n\n'+query)
+        if not hits: raise Problem(tr('В YouTube Music ничего не найдено. Проверьте теги.\n\n')+query)
         def score(t):
             a=max((sim(artist,x.get('name')) for x in t.get('artists') or []),default=0)
             d=t.get('duration_seconds')
@@ -120,7 +146,7 @@ def build(path,status):
         error=None
         phrase=radio_phrase()
         for i in range(4):
-            status(f'{phrase}  ·  {len(ids)} из 50',label)
+            status(phrase + '  ·  ' + tr('{count} из 50', count=len(ids)),label)
             try:
                 tracks=yt.get_watch_playlist(videoId=seed if i<2 else ids[-1],radio=i%2==0,limit=50)['tracks']
             except requests.RequestException:
@@ -134,9 +160,9 @@ def build(path,status):
                 if valid(v) and v not in ids and t.get('isAvailable') is not False:
                     ids.append(v)
                     if len(ids)==50: break
-            status(f'{phrase}  ·  {len(ids)} из 50',label)
+            status(phrase + '  ·  ' + tr('{count} из 50', count=len(ids)),label)
             if len(ids)==50: break
-        if len(ids)<2: raise Problem('YouTube Music не вернул радио. Попробуйте другой трек или повторите позже.'+(' ('+type(error).__name__+')' if error else ''))
+        if len(ids)<2: raise Problem(tr('YouTube Music не вернул радио. Попробуйте другой трек или повторите позже.')+(' ('+type(error).__name__+')' if error else ''))
         return 'https://www.youtube.com/watch_videos?video_ids='+','.join(ids),len(ids)
 
 def main():
@@ -146,7 +172,7 @@ def main():
     def box(msg,flags=16):
         return u.MessageBoxW(None,msg,'Track Radio',flags|0x10000)
     if len(sys.argv)!=2:
-        box('Выберите трек правой кнопкой мыши в Проводнике.',64)
+        box(tr('Выберите трек правой кнопкой мыши в Проводнике.'),64)
         return
     q=queue.Queue()
     def worker():
@@ -155,7 +181,7 @@ def main():
             q.put(('done',*result))
         except Problem as e: q.put(('error',str(e)))
         except Exception as e:
-            q.put(('error','Не удалось получить подборку. Проверьте доступ к music.youtube.com и повторите попытку.\n\n'+type(e).__name__))
+            q.put(('error',tr('Не удалось получить подборку. Проверьте доступ к music.youtube.com и повторите попытку.\n\n')+type(e).__name__))
     from windows_ui import RadioWindow
     window=RadioWindow(Path(sys.argv[1]))
     wnd=window.hwnd
@@ -175,9 +201,9 @@ def main():
         u.DestroyWindow(w.HWND(wnd))
         if event[0]=='error':box(event[1]);return
         _,url,count=event
-        if count<50 and box(f'Получено {count} из 50 треков. Открыть эту подборку?',36)!=6:return
+        if count<50 and box(tr('Получено {count} из 50 треков. Открыть эту подборку?', count=count),36)!=6:return
         try: os.startfile(url)
-        except OSError:box('Не удалось открыть ссылку. Проверьте браузер по умолчанию в параметрах Windows.')
+        except OSError:box(tr('Не удалось открыть ссылку. Проверьте браузер по умолчанию в параметрах Windows.'))
         return
 
 if __name__=='__main__':

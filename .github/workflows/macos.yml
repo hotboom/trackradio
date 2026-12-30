@@ -7,8 +7,10 @@ on:
     paths:
       - 'macos/**'
       - 'radio.py'
+      - 'i18n.py'
       - 'requirements.txt'
       - 'test_radio.py'
+      - 'test_i18n.py'
       - '.github/workflows/macos.yml'
 
 permissions:
