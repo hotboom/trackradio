@@ -59,6 +59,20 @@ py -3.12 -m venv .venv
 
 Replace the last path with your own file. Tests run offline using mocked YouTube Music responses. For manual installer testing on Windows, check both installation languages, the context menu for all four extensions, browser launch and uninstallation.
 
+## Support
+
+If you find Track Radio useful, consider supporting its development via PayPal.
+In PayPal, send your contribution to **`huntedbox+ppge@gmail.com`**, or scan the QR code below with your phone.
+
+<details>
+<summary>PayPal QR code</summary>
+
+<img src="docs/images/paypal-qr.png" alt="PayPal QR code for supporting Track Radio" width="250">
+
+</details>
+
+Stars, bug reports, and contributions are also appreciated!
+
 ## License
 
 Track Radio is licensed under [GPL-2.0-or-later](LICENSE). Dependencies have their own licenses. This project is not affiliated with Google or YouTube.
