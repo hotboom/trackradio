@@ -1,0 +1,49 @@
+name: Build macOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'macos/**'
+      - 'radio.py'
+      - 'requirements.txt'
+      - 'test_radio.py'
+      - '.github/workflows/macos.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install -r macos/requirements.txt
+      - name: Run offline tests
+        run: python -m unittest -v
+      - name: Check Cocoa frontend imports
+        run: python -c "import runpy; runpy.run_path('macos/app.py', run_name='smoke_test')"
+      - name: Build application and ZIP
+        run: python macos/build.py
+      - name: Check bundled application starts
+        run: '"macos/dist/Track Radio.app/Contents/MacOS/TrackRadio" --smoke-test'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TrackRadio-macos-${{ matrix.arch }}
+          path: macos/dist/TrackRadio-*-macos-${{ matrix.arch }}.zip
+          if-no-files-found: error
+          retention-days: 30
