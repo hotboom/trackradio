@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+build/
+app/
+remove.nsh
+*.exe
+python-*-embed-amd64.zip
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
