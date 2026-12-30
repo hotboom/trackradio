@@ -4,9 +4,11 @@
 
 macOS version: [building the app and Finder integration](macos/README.md).
 
-**Create a radio mix from a local track using the Windows 10 x64 context menu.**
+**Create a radio mix from a local track using the Windows x64 context menu.**
 
 Right-click an MP3, FLAC, M4A or AAC file and choose **Create radio from this track**. Track Radio finds the song on YouTube Music and opens a temporary YouTube playlist in your default browser with up to 50 tracks, including the selected song.
+
+On Windows 11, you may need to select **Show more options** to find the command.
 
 ![Track Radio command in the Windows context menu (English labels)](docs/images/context-menu.en.png)
 
