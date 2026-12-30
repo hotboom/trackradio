@@ -8,7 +8,7 @@ macOS version: [building the app and Finder integration](macos/README.md).
 
 Right-click an MP3, FLAC, M4A or AAC file and choose **Create radio from this track**. Track Radio finds the song on YouTube Music and opens a temporary YouTube playlist in your default browser with up to 50 tracks, including the selected song.
 
-![Track Radio command in the Windows context menu (Russian interface)](docs/images/context-menu.png)
+![Track Radio command in the Windows context menu (English labels)](docs/images/context-menu.en.png)
 
 ## Installation
 
