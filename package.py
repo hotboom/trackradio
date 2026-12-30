@@ -42,7 +42,7 @@ def main():
                 shutil.rmtree(lib / folder)
         for name in ("setup.nsi", "build.py"):
             shutil.copyfile(ROOT / name, work / name)
-        for name in ("radio.py", "TrackRadio.ico", "build.py", "setup.nsi"):
+        for name in ("radio.py", "windows_ui.py", "TrackRadio.ico", "build.py", "setup.nsi"):
             shutil.copyfile(ROOT / name, app / name)
         subprocess.run([sys.executable, "build.py"], cwd=work, check=True)
         installer, = work.glob("TrackRadio-*.exe")

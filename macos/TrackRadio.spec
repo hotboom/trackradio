@@ -17,7 +17,7 @@ exe = EXE(
 coll = COLLECT(exe, a.binaries, a.datas, name='TrackRadio')
 app = BUNDLE(
     coll, name='Track Radio.app', bundle_identifier='io.github.hotboom.trackradio',
-    version='1.0.1',
+    version='1.0.2',
     info_plist={
         'NSPrincipalClass': 'NSApplication',
         'NSHighResolutionCapable': True,

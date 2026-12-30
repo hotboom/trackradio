@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from mutagen.id3 import ID3, TIT2, TPE1
+from mutagen.id3 import ID3, TIT2, TPE1, APIC
 
 import radio
 
@@ -26,6 +26,23 @@ class TestRadio(unittest.TestCase):
         tags.save(self.track)
         self.assertEqual(radio.metadata(self.track)[:2], ("Band", "Song"))
 
+    def test_phrase_rotation(self):
+        phrase = radio.radio_phrase()
+        self.assertIn(phrase, radio.RADIO_PHRASES)
+        self.assertNotEqual(radio.radio_phrase(phrase), phrase)
+
+    def test_progress_count(self):
+        self.assertIsNone(radio.progress_count('Ищу в YouTube Music…'))
+        self.assertEqual(radio.progress_count('Мотаем кассеты…  ·  1 из 50'), 1)
+        self.assertEqual(radio.progress_count('Мотаем кассеты…  ·  50 из 50'), 50)
+
+    def test_embedded_artwork(self):
+        self.assertIsNone(radio.artwork(self.track))
+        tags = ID3()
+        tags.add(APIC(mime='image/png', type=3, data=b'local cover'))
+        tags.save(self.track)
+        self.assertEqual(radio.artwork(self.track), b'local cover')
+
     @patch("ytmusicapi.YTMusic")
     def test_playlist(self, factory):
         yt = factory.return_value
@@ -37,11 +54,14 @@ class TestRadio(unittest.TestCase):
             {"videoId": "unavailable", "isAvailable": False},
             *[{"videoId": f"a{i:010d}"} for i in range(60)]
         ]}
-        url, count = radio.build(self.track, lambda *_: None)
+        updates = []
+        url, count = radio.build(self.track, lambda *args: updates.append(args))
         self.assertEqual(count, 50)
         self.assertEqual(url, "https://www.youtube.com/watch_videos?video_ids=" +
                          ",".join(f"a{i:010d}" for i in range(50)))
         yt.get_watch_playlist.assert_called_once_with(videoId=seed, radio=True, limit=50)
+        self.assertIn(updates[0][0], radio.RADIO_PHRASES)
+        self.assertEqual(radio.progress_count(updates[-1][0]), 50)
 
     @patch("ytmusicapi.YTMusic")
     def test_empty_search(self, factory):

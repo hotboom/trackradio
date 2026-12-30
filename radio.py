@@ -1,10 +1,62 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-import re, os, sys, threading, queue, ctypes as c
+import re, os, sys, threading, queue, ctypes as c, random
 from pathlib import Path
 from difflib import SequenceMatcher
 from functools import partial
 
 class Problem(Exception): pass
+
+RADIO_PHRASES = (
+    'Лезем на чердак…', 'Перебираем пластинки…', 'Мотаем кассеты…',
+    'Крутим бобины…', 'Протираем диски…', 'Будим диджея…',
+    'Отряхиваем нафталин…', 'Реанимируем басиста…',
+    'Собираем золотой состав…', 'Чиним синтезатор…',
+    'Проветриваем гараж…', 'Разгоняем моль…', 'Вскрываем музыкальные архивы…',
+    'Распечатываем саркофаг…', 'Дозваниваемся до продюсера…',
+    'Разыскиваем барабанщика…', 'Откапываем вокалиста…',
+    'Размораживаем клавишника…', 'Воскрешаем хит-парады…',
+    'Снимаем паутину с колонок…', 'Спускаемся в подвал…',
+    'Начёсываем ирокез…', 'Натягиваем кожаные штаны…', 'Раскручиваем диско-шар…',
+    'Продуваем саксофон…', 'Смазываем тромбон…', 'Расчехляем балалайку…',
+    'Наматываем бобины…', 'Ворошим прошлое…', 'Прогреваем лампы...',
+)
+
+
+def radio_phrase(previous=None):
+    return random.choice([phrase for phrase in RADIO_PHRASES if phrase != previous])
+
+
+def progress_count(status):
+    match = re.search(r'·\s*(\d+) из 50$', status)
+    return min(50, int(match[1])) if match else None
+
+
+def artwork(path):
+    """Read only embedded artwork; never download covers or audio."""
+    try:
+        import mutagen
+        track = mutagen.File(path)
+        pictures = getattr(track, 'pictures', None)
+        if pictures:
+            return pictures[0].data
+        tags = getattr(track, 'tags', None)
+        if tags:
+            for value in tags.values():
+                if getattr(value, 'FrameID', '') == 'APIC':
+                    return value.data
+            covers = tags.get('covr')
+            if covers:
+                return bytes(covers[0])
+    except Exception:
+        pass
+    try:
+        from mutagen.id3 import ID3
+        covers = ID3(path).getall('APIC')
+        if covers:
+            return covers[0].data
+    except Exception:
+        pass
+    return None
 
 def metadata(path):
     import mutagen
@@ -48,7 +100,7 @@ def build(path,status):
     if not path.is_file(): raise Problem('Файл недоступен. Проверьте путь и подключение к диску.')
     artist,title,length=metadata(path)
     query=' '.join((artist,title)).strip()[:200]
-    status('Ищу в YouTube Music…',query)
+    status(radio_phrase(),query)
     with requests.Session() as s:
         s.request=partial(s.request,timeout=(6,15))
         yt=YTMusic(requests_session=s)
@@ -66,8 +118,9 @@ def build(path,status):
         label=' — '.join(filter(None,[', '.join(a.get('name','') for a in song.get('artists') or []),song.get('title')]))
         ids=[seed]
         error=None
+        phrase=radio_phrase()
         for i in range(4):
-            status('Собираю радио  ·  %d из 50'%len(ids),label)
+            status(f'{phrase}  ·  {len(ids)} из 50',label)
             try:
                 tracks=yt.get_watch_playlist(videoId=seed if i<2 else ids[-1],radio=i%2==0,limit=50)['tracks']
             except requests.RequestException:
@@ -81,6 +134,7 @@ def build(path,status):
                 if valid(v) and v not in ids and t.get('isAvailable') is not False:
                     ids.append(v)
                     if len(ids)==50: break
+            status(f'{phrase}  ·  {len(ids)} из 50',label)
             if len(ids)==50: break
         if len(ids)<2: raise Problem('YouTube Music не вернул радио. Попробуйте другой трек или повторите позже.'+(' ('+type(error).__name__+')' if error else ''))
         return 'https://www.youtube.com/watch_videos?video_ids='+','.join(ids),len(ids)
@@ -102,23 +156,9 @@ def main():
         except Problem as e: q.put(('error',str(e)))
         except Exception as e:
             q.put(('error','Не удалось получить подборку. Проверьте доступ к music.youtube.com и повторите попытку.\n\n'+type(e).__name__))
-    create=u.CreateWindowExW
-    create.restype=w.HWND
-    create.argtypes=[w.DWORD,w.LPCWSTR,w.LPCWSTR,w.DWORD,c.c_int,c.c_int,c.c_int,c.c_int,w.HWND,w.HMENU,w.HINSTANCE,c.c_void_p]
-    dpi=getattr(u,'GetDpiForSystem',lambda:96)()
-    px=lambda n:round(n*dpi/96)
-    W,H=px(460),px(146)
-    wnd=create(0x40000,'STATIC','Track Radio',0x10C80000|0x5,(u.GetSystemMetrics(0)-W)//2,(u.GetSystemMetrics(1)-H)//2,W,H,None,None,None,None)
-    u.SendMessageW.argtypes=[w.HWND,w.UINT,w.WPARAM,w.LPARAM]
-    g=c.windll.gdi32
-    g.CreateFontW.restype=w.HANDLE
-    labels=[]
-    for y,size,bold in [(18,19,600),(53,15,400)]:
-        h=create(0,'STATIC','',0x50004081,px(10),px(y),px(424),px(30),wnd,None,None,None)
-        font=g.CreateFontW(-px(size),0,0,0,bold,0,0,0,1,0,0,5,0,'Segoe UI')
-        u.SendMessageW(h,0x30,font,1)
-        labels.append(w.HWND(h))
-    u.SetWindowTextW(labels[0],'Читаю теги трека…')
+    from windows_ui import RadioWindow
+    window=RadioWindow(Path(sys.argv[1]))
+    wnd=window.hwnd
     threading.Thread(target=worker,daemon=True).start()
     msg=w.MSG()
     while True:
@@ -130,7 +170,7 @@ def main():
         try: event=q.get(timeout=.04)
         except queue.Empty:continue
         if event[0]=='status':
-            for h,t in zip(labels,event[1:]):u.SetWindowTextW(h,t)
+            window.set_status(*event[1:])
             continue
         u.DestroyWindow(w.HWND(wnd))
         if event[0]=='error':box(event[1]);return

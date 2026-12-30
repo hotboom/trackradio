@@ -14,7 +14,7 @@ macos/.venv/bin/python -m pip install -r macos/requirements.txt
 macos/.venv/bin/python macos/build.py
 ```
 
-Результат — `macos/dist/Track Radio.app` и ZIP для GitHub Releases. Python и зависимости уже внутри приложения. Сборка из Windows не поддерживается. На Apple Silicon с нативным Python получается `TrackRadio-1.0.1-macos-arm64.zip`, на Intel — `TrackRadio-1.0.1-macos-x86_64.zip`. Для двух архитектур нужны две сборки; архив автоматически получает архитектуру используемого Python.
+Результат — `macos/dist/Track Radio.app` и ZIP для GitHub Releases. Python и зависимости уже внутри приложения. Сборка из Windows не поддерживается. На Apple Silicon с нативным Python получается `TrackRadio-1.0.2-macos-arm64.zip`, на Intel — `TrackRadio-1.0.2-macos-x86_64.zip`. Для двух архитектур нужны две сборки; архив автоматически получает архитектуру используемого Python.
 
 PyInstaller выполняет локальную ad-hoc подпись. Это не подпись Developer ID и не нотариализация Apple. Загруженный из интернета архив может вызвать предупреждение Gatekeeper; для обычного публичного распространения следует подписать и нотариализовать приложение на Mac с учётной записью разработчика Apple, затем заново создать ZIP. Не отключайте Gatekeeper глобально.
 

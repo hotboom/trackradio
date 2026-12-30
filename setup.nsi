@@ -3,13 +3,13 @@ RequestExecutionLevel user
 !include "MUI2.nsh"
 !include "x64.nsh"
 Name "Track Radio"
-OutFile "TrackRadio-1.0.1-x64.exe"
+OutFile "TrackRadio-1.0.2-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\TrackRadio"
 SetCompressor /SOLID lzma
-VIProductVersion "1.0.1.0"
+VIProductVersion "1.0.2.0"
 VIAddVersionKey "ProductName" "Track Radio"
 VIAddVersionKey "FileDescription" "Track Radio Setup"
-VIAddVersionKey "FileVersion" "1.0.1"
+VIAddVersionKey "FileVersion" "1.0.2"
 VIAddVersionKey "LegalCopyright" "Track Radio • GPL-2.0-or-later"
 !define MUI_WELCOMEPAGE_TITLE "Track Radio для Windows"
 !define MUI_WELCOMEPAGE_TEXT "В меню файлов MP3, FLAC, M4A и AAC появится команда «Создать радио из этого трека».$\r$\n$\r$\nПри выборе команды программа отправит в YouTube Music имя исполнителя и название трека из тегов или имени файла. Аудиофайл останется на вашем устройстве.$\r$\n$\r$\nПлейлист откроется в браузере по умолчанию. Установка только для текущего пользователя."
@@ -46,7 +46,7 @@ Section
  !insertmacro register m4a
  !insertmacro register aac
  WriteRegStr HKCU "${ARP}" "DisplayName" "Track Radio"
- WriteRegStr HKCU "${ARP}" "DisplayVersion" "1.0.1"
+ WriteRegStr HKCU "${ARP}" "DisplayVersion" "1.0.2"
  WriteRegStr HKCU "${ARP}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  WriteRegDWORD HKCU "${ARP}" "NoModify" 1
  WriteRegDWORD HKCU "${ARP}" "NoRepair" 1
