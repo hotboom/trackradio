@@ -2,7 +2,8 @@
 
 **English** | [Русский](README.ru.md)
 
-macOS version: [building the app and Finder integration](macos/README.md).
+**Download for macOS:** [Apple Silicon (ARM64)](https://github.com/hotboom/trackradio/releases/download/v1.0.3/TrackRadio-1.0.3-macos-arm64.zip) | [Intel (x86_64)](https://github.com/hotboom/trackradio/releases/download/v1.0.3/TrackRadio-1.0.3-macos-x86_64.zip).
+Extract the ZIP and move `Track Radio.app` to Applications. See the [macOS installation and Finder integration instructions](macos/README.md).
 
 **Create a radio mix from a local track using the Windows x64 context menu.**
 

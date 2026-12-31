@@ -2,7 +2,8 @@
 
 [English](README.md) | **Русский**
 
-Версия для macOS: [сборка приложения и интеграция с Finder](macos/README.ru.md).
+**Скачать для macOS:** [Apple Silicon (ARM64)](https://github.com/hotboom/trackradio/releases/download/v1.0.3/TrackRadio-1.0.3-macos-arm64.zip) | [Intel (x86_64)](https://github.com/hotboom/trackradio/releases/download/v1.0.3/TrackRadio-1.0.3-macos-x86_64.zip).
+Распакуйте ZIP и перенесите `Track Radio.app` в «Программы». Подробнее: [установка и интеграция с Finder](macos/README.ru.md).
 
 **Радио по локальному треку из контекстного меню Windows x64.**
 

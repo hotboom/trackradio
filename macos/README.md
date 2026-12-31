@@ -4,6 +4,12 @@
 
 A native Cocoa window and a **Services → Create radio from this track** command in Finder. Tag reading and recommendations use the shared `../radio.py` module. Audio files are not uploaded: only a search query derived from tags or the filename is sent to YouTube Music.
 
+## Download
+
+Download version 1.0.3: [Apple Silicon (ARM64)](https://github.com/hotboom/trackradio/releases/download/v1.0.3/TrackRadio-1.0.3-macos-arm64.zip) | [Intel (x86_64)](https://github.com/hotboom/trackradio/releases/download/v1.0.3/TrackRadio-1.0.3-macos-x86_64.zip).
+
+Python and dependencies are included. Extract the ZIP and follow the installation instructions below.
+
 ## Building on a Mac
 
 For an automated build, open **Actions → Build macOS → Run workflow** on GitHub. It also runs when macOS sources change on `main`. After a successful run, download the artifact for your architecture; it contains a ZIP with the `.app`. The workflow runs shared tests, checks Cocoa imports and performs an application smoke test. Manual Finder testing is still required.
