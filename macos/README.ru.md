@@ -6,7 +6,7 @@
 
 ## Скачать
 
-Скачать версию 1.0.3: [Apple Silicon (ARM64)](https://github.com/hotboom/trackradio/releases/download/v1.0.3/TrackRadio-1.0.3-macos-arm64.zip) | [Intel (x86_64)](https://github.com/hotboom/trackradio/releases/download/v1.0.3/TrackRadio-1.0.3-macos-x86_64.zip).
+**[Скачайте последнюю версию](https://github.com/hotboom/trackradio/releases/latest)** и выберите ZIP для macOS: Apple Silicon (ARM64) или Intel (x86_64).
 
 Python и зависимости уже внутри. Распакуйте ZIP и следуйте инструкции по установке ниже.
 

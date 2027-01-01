@@ -6,7 +6,7 @@ A native Cocoa window and a **Services → Create radio from this track** comman
 
 ## Download
 
-Download version 1.0.3: [Apple Silicon (ARM64)](https://github.com/hotboom/trackradio/releases/download/v1.0.3/TrackRadio-1.0.3-macos-arm64.zip) | [Intel (x86_64)](https://github.com/hotboom/trackradio/releases/download/v1.0.3/TrackRadio-1.0.3-macos-x86_64.zip).
+**[Download the latest release](https://github.com/hotboom/trackradio/releases/latest)** and choose the macOS ZIP for Apple Silicon (ARM64) or Intel (x86_64).
 
 Python and dependencies are included. Extract the ZIP and follow the installation instructions below.
 

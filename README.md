@@ -2,8 +2,9 @@
 
 **English** | [Русский](README.ru.md)
 
-**Download for macOS:** [Apple Silicon (ARM64)](https://github.com/hotboom/trackradio/releases/download/v1.0.3/TrackRadio-1.0.3-macos-arm64.zip) | [Intel (x86_64)](https://github.com/hotboom/trackradio/releases/download/v1.0.3/TrackRadio-1.0.3-macos-x86_64.zip).
-Extract the ZIP and move `Track Radio.app` to Applications. See the [macOS installation and Finder integration instructions](macos/README.md).
+**[Download for Windows and macOS](https://github.com/hotboom/trackradio/releases/latest)**
+
+For macOS, choose the Apple Silicon (ARM64) or Intel (x86_64) ZIP. See the [macOS installation and Finder integration instructions](macos/README.md).
 
 **Create a radio mix from a local track using the Windows x64 context menu.**
 
@@ -15,7 +16,7 @@ On Windows 11, you may need to select **Show more options** to find the command.
 
 ## Installation
 
-Run `TrackRadio-1.0.3-x64.exe` from Releases if a build has been published, or build it using the instructions below. The installer includes Python and dependencies. It installs for the current user in `%LOCALAPPDATA%\Programs\TrackRadio`. To uninstall, open **Apps & features** and select Track Radio.
+Download the Windows x64 `.exe` installer from the release linked above and run it, or build it using the instructions below. The installer includes Python and dependencies. It installs for the current user in `%LOCALAPPDATA%\Programs\TrackRadio`. To uninstall, open **Apps & features** and select Track Radio.
 
 ## Application language
 
